@@ -75,6 +75,7 @@ const state = reactive({
   permOptions: values.map((item) => {
     return { value: item, label: item }
   }),
+  permSearch: '',
   isShowOptions: [
     {
       label: '显示',
@@ -86,6 +87,12 @@ const state = reactive({
     }
   ] as any,
   popoverOpen: false
+})
+
+const filteredPermOptions = computed(() => {
+  const q = state.permSearch.trim().toLowerCase()
+  if (!q) return state.permOptions
+  return state.permOptions.filter(o => o.value.toLowerCase().includes(q))
 })
 
 const pidChange = (e: number) => {
@@ -118,6 +125,7 @@ watch(
     if (newValue) {
       state.loading = false
       state.form = props.currentForm
+      state.permSearch = ''
     }
   }
 )
@@ -266,28 +274,53 @@ watch(
             </div>
 
             <UFormField label="权限标识" name="perms" required>
-              <div class="relative">
-                <USelect
-                  v-model="state.form.perms"
-                  multiple
-                  :items="state.permOptions"
-                  placeholder="请选择权限标识"
+              <div class="space-y-2">
+                <UInput
+                  v-model="state.permSearch"
+                  placeholder="搜索权限标识…"
                   class="w-full"
                   size="lg"
                 >
                   <template #leading>
-                    <UIcon name="i-lucide-shield" class="w-5 h-5 text-(--ui-text-muted)" />
+                    <UIcon name="i-lucide-search" class="w-5 h-5 text-(--ui-text-muted)" />
                   </template>
-                </USelect>
-                <UButton
-                  v-if="state.form.perms && state.form.perms.length"
-                  color="neutral"
-                  variant="link"
-                  size="sm"
-                  icon="i-lucide-circle-x"
-                  class="absolute top-1/2 right-3 -translate-y-1/2"
-                  @click="state.form.perms = []"
-                />
+                  <template #trailing>
+                    <UButton
+                      v-if="state.permSearch"
+                      color="neutral"
+                      variant="link"
+                      size="sm"
+                      icon="i-lucide-circle-x"
+                      @click="state.permSearch = ''"
+                    />
+                  </template>
+                </UInput>
+                <div class="relative">
+                  <USelect
+                    v-model="state.form.perms"
+                    multiple
+                    :items="filteredPermOptions"
+                    placeholder="请选择权限标识"
+                    class="w-full"
+                    size="lg"
+                  >
+                    <template #leading>
+                      <UIcon name="i-lucide-shield" class="w-5 h-5 text-(--ui-text-muted)" />
+                    </template>
+                  </USelect>
+                  <UButton
+                    v-if="state.form.perms && state.form.perms.length"
+                    color="neutral"
+                    variant="link"
+                    size="sm"
+                    icon="i-lucide-circle-x"
+                    class="absolute top-1/2 right-3 -translate-y-1/2"
+                    @click="state.form.perms = []"
+                  />
+                </div>
+                <p v-if="state.permSearch" class="text-xs text-(--ui-text-dimmed)">
+                  找到 {{ filteredPermOptions.length }} 个匹配项
+                </p>
               </div>
             </UFormField>
           </div>

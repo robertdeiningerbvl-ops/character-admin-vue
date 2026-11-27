@@ -97,6 +97,7 @@ const configGroups = reactive([
       { key: 'RISK_CONFIG', label: '关联账号判断', icon: 'lucide:shield-alert' },
       { key: 'IDEMPOTENCY', label: '防重复提交', icon: 'lucide:copy-check' },
       { key: 'ALERT_TG', label: '错误告警', icon: 'lucide:siren' },
+      { key: 'OPS_REPORT', label: '运营日报', icon: 'lucide:newspaper' },
       { key: 'SFW_DOMAINS', label: '推广域名', icon: 'lucide:shield-check' }
     ]
   }
@@ -212,6 +213,18 @@ const advancedSchemas: Record<string, { desc: string[], fields: AdvField[] }> = 
       { k: 'open', label: '开启错误告警', type: 'switch01', def: 0 },
       { k: 'bot_token', label: '告警机器人 Token', type: 'password', hint: 'BotFather 给的完整 token（数字:字母串），只在服务端使用' },
       { k: 'chat_id', label: '告警群 chat_id', type: 'text', hint: '群组 id，通常以 -100 开头' }
+    ]
+  },
+  OPS_REPORT: {
+    desc: [
+      '每天定时把前一天的运营数据（活跃、留存、首充、付费、模型等）整理成 Telegram 日报发送到指定群。',
+      '先关闭错误告警以外的空配置，确认 chat_id 正确后再开启。'
+    ],
+    fields: [
+      { k: 'enabled', label: '开启运营日报', type: 'switch01', def: 0 },
+      { k: 'chat_id', label: '日报群 chat_id', type: 'text', hint: '群组 id，通常以 -100 开头' },
+      { k: 'thread_id', label: '话题 thread_id', type: 'number', min: 0, step: 1, def: 0, hint: '0 表示普通消息，不指定话题' },
+      { k: 'hour', label: '发送时间（小时）', type: 'number', min: 0, max: 23, step: 1, def: 9, hint: '0–23，默认 9 点' }
     ]
   },
   MEMORY_CONFIG: {
