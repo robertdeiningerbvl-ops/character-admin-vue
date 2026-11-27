@@ -1,0 +1,1 @@
+import{r}from"./Dv5SZtv0.js";function o(t){return r.get("gallery-work-list",t)}function a(t){return r.get("gallery-user-work-list",t)}function s(){return r.get("gallery-work-stats")}function n(t){return r.post("gallery-work-batch-state",t)}function i(t){return r.post("gallery-work-batch-remove",t)}export{a,o as b,n as c,i as d,s as g};
