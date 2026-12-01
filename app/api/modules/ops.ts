@@ -41,7 +41,14 @@ export function getOpsReportPreview(params?: { day?: string }) {
   return request.get<any>(apiRoute.opsReportPreview, params)
 }
 
-/** 标签使用排行 feature: chat | tts | scene_image | asr（不传为全部）；最多 31 天；默认 limit=100 max=500 */
-export function getTagUsageStats(params: { start_time: string, end_time: string, feature?: string, limit?: number }) {
-  return request.get<any>(apiRoute.tagUsageStats, params)
+/** 单卡使用统计 dimension: day | week | month | total；sort: cost | chat_turns | chat_users；默认 limit=100 max=500 */
+export function getCardUsageStats(params: {
+  start_time: string
+  end_time: string
+  dimension?: 'day' | 'week' | 'month' | 'total'
+  sort?: 'cost' | 'chat_turns' | 'chat_users'
+  biz_id?: number
+  limit?: number
+}) {
+  return request.get<any>(apiRoute.cardUsageStats, params)
 }

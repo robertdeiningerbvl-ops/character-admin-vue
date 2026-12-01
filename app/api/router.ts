@@ -110,7 +110,7 @@ export const apiRoute = {
   memberInviteChannelCohortList: 'member-invite-channel-cohort-list',
   memberInviteChannelCohortDetail: 'member-invite-channel-cohort-detail',
   // 运营统计（2026-10-19）
-  tagUsageStats: 'tag-usage-stats',
+  cardUsageStats: 'card-usage-stats',
   modelUsageStats: 'model-usage-stats',
   chatTurnStats: 'chat-turn-stats',
   retentionStats: 'retention-stats',
