@@ -1,9 +1,54 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-// postcss-merge-longhand 使用了 ES2024 的 Set.prototype.difference，
-// 在 Node 20 等低版本上构建会报错，这里补一个等价实现。
-if (typeof (Set.prototype as any).difference !== 'function') {
-  ;(Set.prototype as any).difference = function difference(this: Set<any>, other: Set<unknown>) {
+// postcss-merge-longhand 使用了 ES2024 的 Set 新方法（difference / union /
+// intersection / symmetricDifference / isSubsetOf 等），在 Node 20 等低版本
+// 上构建会报错，这里统一补上等价实现。
+const setPrototype = Set.prototype as any
+
+if (typeof setPrototype.difference !== 'function') {
+  setPrototype.difference = function difference(this: Set<any>, other: Set<unknown>) {
     return new Set([...this].filter(value => !other.has(value)))
+  }
+}
+if (typeof setPrototype.union !== 'function') {
+  setPrototype.union = function union(this: Set<any>, other: Set<unknown>) {
+    return new Set([...this, ...other])
+  }
+}
+if (typeof setPrototype.intersection !== 'function') {
+  setPrototype.intersection = function intersection(this: Set<any>, other: Set<unknown>) {
+    return new Set([...this].filter(value => other.has(value)))
+  }
+}
+if (typeof setPrototype.symmetricDifference !== 'function') {
+  setPrototype.symmetricDifference = function symmetricDifference(this: Set<any>, other: Set<unknown>) {
+    return new Set([
+      ...[...this].filter(value => !other.has(value)),
+      ...[...other].filter(value => !this.has(value))
+    ])
+  }
+}
+if (typeof setPrototype.isSubsetOf !== 'function') {
+  setPrototype.isSubsetOf = function isSubsetOf(this: Set<any>, other: Set<unknown>) {
+    for (const value of this) {
+      if (!other.has(value)) return false
+    }
+    return true
+  }
+}
+if (typeof setPrototype.isSupersetOf !== 'function') {
+  setPrototype.isSupersetOf = function isSupersetOf(this: Set<any>, other: Set<unknown>) {
+    for (const value of other) {
+      if (!this.has(value)) return false
+    }
+    return true
+  }
+}
+if (typeof setPrototype.isDisjointFrom !== 'function') {
+  setPrototype.isDisjointFrom = function isDisjointFrom(this: Set<any>, other: Set<unknown>) {
+    for (const value of this) {
+      if (other.has(value)) return false
+    }
+    return true
   }
 }
 
