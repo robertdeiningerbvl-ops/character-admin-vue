@@ -101,7 +101,6 @@ const columns = [
       h('span', { class: 'text-xs text-(--ui-text-dimmed)' }, `#${row.original.biz_id}`)
     ])
   },
-  { id: 'period', header: '周期', cell: ({ row }: any) => row.original.period },
   { id: 'battery', header: '妖力消耗', cell: ({ row }: any) => opsCents(row.original.cost_battery) },
   { id: 'radish', header: '萝卜消耗', cell: ({ row }: any) => opsCents(row.original.cost_radish) },
   { id: 'users', header: '聊天人次', cell: ({ row }: any) => opsNum(row.original.chat_users) },

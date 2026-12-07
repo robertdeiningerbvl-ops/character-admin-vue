@@ -240,7 +240,7 @@ watch(() => props.dialog, (newValue) => {
                 ID: {{ state.form.id }} · {{ state.form.source || '-' }}
               </div>
               <div class="text-xs text-(--ui-text-muted)">
-                邀请码: {{ state.form.code || '-' }}
+                邀请码: {{ state.form.parent_code || '-' }}
               </div>
             </div>
           </div>

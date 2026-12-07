@@ -107,13 +107,13 @@ export const baseColumns: TableColumnList = [
     }
   },
   {
-    accessorKey: 'code',
+    accessorKey: 'parent_code',
     header: '邀请码',
     searchPlaceholder: '邀请码',
     meta: { class: { th: 'w-[120px]', td: 'w-[120px]' } },
     cell: ({ row }) => {
-      const { code } = row.original
-      return h('code', { class: 'text-xs font-mono bg-(--ui-bg-elevated) px-1.5 py-0.5 rounded' }, code || '-')
+      const { parent_code } = row.original
+      return h('code', { class: 'text-xs font-mono bg-(--ui-bg-elevated) px-1.5 py-0.5 rounded' }, parent_code || '-')
     }
   },
   {
