@@ -1,0 +1,1 @@
+import{_ as r}from"./DlAUqK2U.js";import{F as t,G as o,H as n}from"./CUWOhbqw.js";const s={};function a(e,c){return t(),o("div",null,[n(e.$slots,"default")])}const _=r(s,[["render",a]]);export{_ as default};

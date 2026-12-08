@@ -109,6 +109,17 @@ export default defineNuxtConfig({
   },
 
     vite: {
+    optimizeDeps: {
+      include: [
+        '@vue/devtools-core',
+        '@vue/devtools-kit',
+        'crypto-js',
+        'dayjs',
+        'dompurify',
+        'marked',
+        'qs'
+      ]
+    },
     build: {
       chunkSizeWarningLimit: 1000,
       rollupOptions: {

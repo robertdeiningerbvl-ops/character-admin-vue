@@ -1,0 +1,1 @@
+import{r as t,a as u}from"./t9yDGzvx.js";function r(){return t.get(u.rbacMenuList)}function a(e){return t.post(u.rbacMenuAdd,e)}function o(e){return t.post(u.rbacMenuEdit,e)}function s(e){return t.post(u.rbacMenuRemove,e)}function c(e){return t.post(u.rbacGroupAdd,e)}function i(e){return t.get(u.rbacGroupMenu,e)}export{i as a,o as b,a as c,s as d,r as g,c as u};

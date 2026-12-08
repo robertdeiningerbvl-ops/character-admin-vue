@@ -1,0 +1,1 @@
+import{r as s,a as i}from"./t9yDGzvx.js";function e(t){return s.get(i.commonStatistics,t)}function n(){return s.get(i.commonStatisticsRefresh)}function r(t){return s.get(i.commonInviteStatistics,t)}export{e as a,r as g,n as r};

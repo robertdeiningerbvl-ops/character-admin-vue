@@ -1,0 +1,1 @@
+import{x as o}from"./t9yDGzvx.js";import{q as r,Y as a,F as p,G as n}from"./CUWOhbqw.js";import"./B9334zGv.js";import"./DkepJ2g6.js";import"./BXKCSdQg.js";const v=r({__name:"vip",async setup(i){let e,t;return[e,t]=a(()=>o("/vip",{replace:!0})),await e,t(),(s,m)=>(p(),n("div"))}});export{v as default};

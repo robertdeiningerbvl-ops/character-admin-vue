@@ -36,6 +36,11 @@ const typeOptions = [
   { label: '图生图模型', value: 6 }
 ]
 
+const thinkingOptions = [
+  { label: '开启', value: 1 },
+  { label: '关闭', value: 0 }
+]
+
 const streamEnabled = computed({
   get: () => state.form.stream === 1,
   set: (val) => { state.form.stream = val ? 1 : 0 }
@@ -145,6 +150,9 @@ watch(() => props.dialog, (val) => {
     if (form.price != null) {
       form.price = form.price / 100
     }
+    if (form.thinking == null) {
+      form.thinking = 0
+    }
     state.form = form
     loadPresetOptions()
   }
@@ -214,6 +222,13 @@ watch(() => props.dialog, (val) => {
                 :items="state.presetOptions"
                 :loading="state.modelLoading"
                 placeholder="选择预设"
+              />
+            </UFormField>
+            <UFormField label="思维模式" name="thinking">
+              <USelect
+                v-model="state.form.thinking"
+                :items="thinkingOptions"
+                placeholder="选择思维模式"
               />
             </UFormField>
             <UFormField label="描述" name="description" class="col-span-2">

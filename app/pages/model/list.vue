@@ -69,7 +69,7 @@ const loadData = async () => {
 }
 
 const openEditModal = (record?: any) => {
-  state.currentForm = record ? cloneDeep(record) : { state: 2, stream: 1, ty: 0 }
+  state.currentForm = record ? cloneDeep(record) : { state: 2, stream: 1, ty: 0, thinking: 0 }
   state.isDialog = true
 }
 
