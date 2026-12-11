@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
-import { getCommonModelPresetList, removeCommonModelPreset } from '@/api'
+import { getCommonModelPresetList, removeCommonModelPreset, importCommonModelPresetST } from '@/api'
 
 definePageMeta({ layout: 'app' })
 defineOptions({ name: 'CommonModelPresetList' })
@@ -22,10 +22,13 @@ const typeMap: Record<number, [string, BadgeColor]> = {
 
 const state = reactive({
   loading: false,
+  importing: false,
   list: [] as any[],
   isDialog: false,
   currentForm: {}
 })
+
+const importInputRef = useTemplateRef('importInputRef')
 
 const loadData = async () => {
   state.loading = true
@@ -35,6 +38,48 @@ const loadData = async () => {
   } finally {
     state.loading = false
   }
+}
+
+const handleImportST = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (!file.name.toLowerCase().endsWith('.json')) {
+    toast.add({ title: '仅支持 .json 文件', color: 'error' })
+    return
+  }
+
+  const reader = new FileReader()
+  reader.onload = async (e) => {
+    const content = e.target?.result
+    if (typeof content !== 'string' || !content.trim()) {
+      toast.add({ title: '文件内容为空', color: 'error' })
+      return
+    }
+    try {
+      JSON.parse(content)
+    } catch {
+      toast.add({ title: 'JSON 解析失败，请检查文件格式', color: 'error' })
+      return
+    }
+
+    state.importing = true
+    try {
+      const { error } = await importCommonModelPresetST({
+        name: file.name.replace(/\.json$/i, '') || file.name,
+        ty: 0,
+        content
+      })
+      if (!error) {
+        toast.add({ title: '导入成功', color: 'success' })
+        loadData()
+      }
+    } finally {
+      state.importing = false
+    }
+  }
+  reader.readAsText(file)
 }
 
 const openEditModal = (record?: any) => {
@@ -68,6 +113,19 @@ onMounted(() => loadData())
 <template>
   <DashboardLayout>
     <template #actions>
+      <input
+        ref="importInputRef"
+        type="file"
+        accept=".json"
+        class="hidden"
+        @change="handleImportST"
+      >
+      <UButton
+        label="导入酒馆预设"
+        icon="i-lucide-upload"
+        :loading="state.importing"
+        @click="importInputRef?.click()"
+      />
       <UButton label="新增" icon="i-lucide-plus" @click="openEditModal()" />
     </template>
 

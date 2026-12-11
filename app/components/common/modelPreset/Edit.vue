@@ -63,24 +63,24 @@ const paramGroups = [
   {
     title: '生成控制',
     items: [
-      { key: 'temperature', label: '温度', desc: '控制随机性', min: 0, max: 2, step: 0.01 },
-      { key: 'top_p', label: 'Top P', desc: '核采样阈值', min: 0, max: 1, step: 0.01 },
-      { key: 'top_k', label: 'Top K', desc: '候选词数量', min: 1, max: 100, step: 1 }
+      { key: 'temperature', label: '温度', desc: '控制随机性' },
+      { key: 'top_p', label: 'Top P', desc: '核采样阈值' },
+      { key: 'top_k', label: 'Top K', desc: '候选词数量' }
     ]
   },
   {
     title: '惩罚参数',
     items: [
-      { key: 'frequency_penalty', label: '频率惩罚', desc: '降低重复词频率', min: -2, max: 2, step: 0.01 },
-      { key: 'presence_penalty', label: '存在惩罚', desc: '鼓励新话题', min: -2, max: 2, step: 0.01 },
-      { key: 'repetition_penalty', label: '重复惩罚', desc: '避免重复内容', min: 0, max: 2, step: 0.01 }
+      { key: 'frequency_penalty', label: '频率惩罚', desc: '降低重复词频率' },
+      { key: 'presence_penalty', label: '存在惩罚', desc: '鼓励新话题' },
+      { key: 'repetition_penalty', label: '重复惩罚', desc: '避免重复内容' }
     ]
   },
   {
     title: 'Token 限制',
     items: [
-      { key: 'openai_max_tokens', label: '最大输出', desc: '单次回复上限', min: 1, max: 32000, step: 1 },
-      { key: 'openai_max_context', label: '上下文长度', desc: '总上下文窗口', min: 1, max: 200000, step: 1 }
+      { key: 'openai_max_tokens', label: '最大输出', desc: '单次回复上限' },
+      { key: 'openai_max_context', label: '上下文长度', desc: '总上下文窗口' }
     ]
   }
 ]
@@ -158,10 +158,6 @@ const editPrompt = (index: number) => {
 }
 
 const savePrompt = () => {
-  if (!state.editingPrompt?.identifier || !state.editingPrompt?.name) {
-    toast.add({ title: '请填写标识符和名称', color: 'error' })
-    return
-  }
   if (state.editingIndex === -1) state.prompts.push(state.editingPrompt)
   else state.prompts[state.editingIndex] = state.editingPrompt
   state.showPromptModal = false
@@ -241,21 +237,10 @@ watch(() => props.dialog, (val) => {
                       {{ param.desc }}
                     </div>
                   </div>
-                  <USlider
-                    v-model="state.params[param.key]"
-                    :min="param.min"
-                    :max="param.max"
-                    :step="param.step"
-                    class="flex-1"
-                    size="sm"
-                  />
                   <UInput
                     v-model.number="state.params[param.key]"
                     type="number"
-                    :min="param.min"
-                    :max="param.max"
-                    :step="param.step"
-                    class="w-24 text-center"
+                    class="flex-1 text-center"
                     size="sm"
                   />
                 </div>
@@ -372,10 +357,10 @@ watch(() => props.dialog, (val) => {
     <template #body>
       <div v-if="state.editingPrompt" class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
-          <UFormField label="标识符" required>
+          <UFormField label="标识符">
             <UInput v-model="state.editingPrompt.identifier" placeholder="唯一标识" />
           </UFormField>
-          <UFormField label="名称" required>
+          <UFormField label="名称">
             <UInput v-model="state.editingPrompt.name" placeholder="显示名称" />
           </UFormField>
         </div>
@@ -384,10 +369,10 @@ watch(() => props.dialog, (val) => {
             <USelect v-model="state.editingPrompt.role" :items="roleOptions" />
           </UFormField>
           <UFormField label="注入深度">
-            <UInput v-model.number="state.editingPrompt.injection_depth" type="number" :min="0" />
+            <UInput v-model.number="state.editingPrompt.injection_depth" type="number" />
           </UFormField>
           <UFormField label="注入顺序">
-            <UInput v-model.number="state.editingPrompt.injection_order" type="number" :min="0" />
+            <UInput v-model.number="state.editingPrompt.injection_order" type="number" />
           </UFormField>
         </div>
         <div class="flex items-center gap-6">

@@ -17,19 +17,21 @@ export async function handleServiceResult<T = any>(error: Service.RequestError |
   return success
 }
 
-export function handleBackendError(backendResult: Record<string, any>) {
+export function handleBackendError(backendResult: Record<string, any>, silent = false) {
   const error: Service.RequestError = {
     type: 'backend',
     code: backendResult.code,
     msg: backendResult.msg
   }
 
-  showErrorMsg({ title: 'Error', color: 'error', ...error })
+  if (!silent) {
+    showErrorMsg({ title: 'Error', color: 'error', ...error })
+  }
 
   return error
 }
 
-export function handleResponseError(response: any) {
+export function handleResponseError(response: any, silent = false) {
   const error: Service.RequestError = {
     type: 'fetch',
     code: 'DEFAULT',
@@ -46,7 +48,9 @@ export function handleResponseError(response: any) {
     Object.assign(error, { type: 'http', code: errorCode, msg })
   }
 
-  showErrorMsg({ title: 'Fetch Error', color: 'error', ...error })
+  if (!silent) {
+    showErrorMsg({ title: 'Fetch Error', color: 'error', ...error })
+  }
 
   return error
 }
@@ -58,6 +62,8 @@ class HttpRequest {
     data: any,
     requestOptions?: any
   ): Promise<Service.RequestResult<T>> {
+    const silent = requestOptions?.silent === true
+
     try {
       // 添加随机字符串
       if (data) {
@@ -119,11 +125,11 @@ class HttpRequest {
       } else if ((response as any).code === 1) {
         return handleServiceResult(null, (response as any).data)
       } else {
-        const err = handleBackendError(response as any)
+        const err = handleBackendError(response as any, silent)
         return handleServiceResult(err, null)
       }
     } catch (error: any) {
-      const err = handleResponseError(error?.statusCode || error?.message || 'Unknown Error')
+      const err = handleResponseError(error?.statusCode || error?.message || 'Unknown Error', silent)
       return handleServiceResult(err, null)
     }
   }

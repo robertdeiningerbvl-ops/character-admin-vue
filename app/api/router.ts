@@ -77,6 +77,10 @@ export const apiRoute = {
   commonModelPresetEdit: 'common-model-preset-edit',
   commonModelPresetAdd: 'common-model-preset-add',
   commonModelPresetRemove: 'common-model-preset-remove',
+  commonModelPresetImportST: 'common-model-preset-import-st',
+
+  // 后台生图（文生图 / 图生图）
+  imageGenerate: 'image-generate',
 
   // 模型token
   commonModelTokenList: 'common-model-token-list',

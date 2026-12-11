@@ -76,6 +76,14 @@ export function getCommonModelList(params?: any) {
   return request.get<any>(apiRoute.commonModelList, params)
 }
 
+/** 后台生图（文生图 / 图生图） */
+export function adminImageGenerate(data: FormData) {
+  return request.post<any>(apiRoute.imageGenerate, data, {
+    headers: { 'content-type': 'multipart/form-data' },
+    silent: true
+  })
+}
+
 /** 模型新增 */
 export function addCommonModel(data: any) {
   return request.post<any>(apiRoute.commonModelAdd, data)
@@ -119,6 +127,15 @@ export function updateCommonModelPreset(data: any) {
 /** 模型预设删除 */
 export function removeCommonModelPreset(data: any) {
   return request.post<any>(apiRoute.commonModelPresetRemove, data)
+}
+
+/** 导入酒馆(SillyTavern)预设 */
+export function importCommonModelPresetST(data: {
+  name: string
+  ty: number
+  content: string
+}) {
+  return request.post<any>(apiRoute.commonModelPresetImportST, data)
 }
 
 /** 模型token列表 */
