@@ -31,6 +31,66 @@ export function getAmusementDetail(params?: any) {
   return request.get<any>(apiRoute.amusementDetail, params)
 }
 
+/** 获取角色卡画面 / 图集设置 */
+export function getAmusementSceneList(params?: any) {
+  return request.get<any>(apiRoute.amusementSceneList, params)
+}
+
+/** 自动提取场景建议和外貌标签（只返回建议，不写库） */
+export function suggestAmusementScene(data: any) {
+  return request.post<any>(apiRoute.amusementSceneSuggest, data)
+}
+
+/** 保存场景清单（增删改） */
+export function saveAmusementScene(data: any) {
+  return request.post<any>(apiRoute.amusementSceneSave, data)
+}
+
+/** 删除单个场景 */
+export function removeAmusementScene(data: any) {
+  return request.post<any>(apiRoute.amusementSceneRemove, data)
+}
+
+/** 场景图片列表 */
+export function getAmusementSceneImageList(params?: any) {
+  return request.get<any>(apiRoute.amusementSceneImageList, params)
+}
+
+/** 单图软删除 */
+export function removeAmusementSceneImage(data: { image_id: number }) {
+  return request.post<any>(apiRoute.amusementSceneImageRemove, data)
+}
+
+/** 批量删除场景图片 */
+export function removeAmusementSceneImageBatch(data: { image_ids: string }) {
+  return request.post<any>(apiRoute.amusementSceneImageRemoveBatch, data)
+}
+
+/** 只调整场景排序，不软删除 */
+export function reorderAmusementScene(data: { card_id: number, scene_ids: string }) {
+  return request.post<any>(apiRoute.amusementSceneReorder, data)
+}
+
+/** 为存量卡触发建卡出图 */
+export function generateAmusementScene(data: any) {
+  return request.post<any>(apiRoute.amusementSceneGenerate, data)
+}
+
+/** 失败场景一键重试 */
+export function retryAmusementScene(data: { card_id: number, scene_id: number }) {
+  return request.post<any>(apiRoute.amusementSceneGenerateRetry, data)
+}
+
+/** 实时生成出图提示词 */
+export function generateImagePrompt(data: any) {
+  return request.post<any>(apiRoute.amusementImagePromptGenerate, data)
+}
+
+/** 查询建卡出图任务状态 */
+export function getAmusementSceneGenerateStatus(params?: any) {
+  return request.get<any>(apiRoute.amusementSceneGenerateStatus, params)
+}
+
 /** 新增角色卡 */
 export function addAmusement(data: any) {
   return request.post<any>(apiRoute.amusementAdd, data)

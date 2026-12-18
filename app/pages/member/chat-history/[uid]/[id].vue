@@ -65,6 +65,9 @@ onMounted(() => loadData())
           <UBadge :color="item.role === 'assistant' ? 'primary' : 'neutral'" variant="subtle" size="xs">
             {{ item.role === 'assistant' ? 'AI' : '用户' }}
           </UBadge>
+          <UBadge v-if="item.model_name" color="info" variant="soft" size="xs" class="font-mono">
+            {{ item.model_name }}
+          </UBadge>
           <span class="text-xs text-(--ui-text-muted)">{{ formatToDateTime(item.created_at) }}</span>
         </div>
         <div class="text-sm whitespace-pre-wrap">{{ item.content }}</div>

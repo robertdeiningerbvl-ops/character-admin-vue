@@ -74,13 +74,29 @@ export const apiRoute = {
 
   // 模型预设
   commonModelPresetList: 'common-model-preset-list',
+  commonModelPresetGet: 'common-model-preset-get',
   commonModelPresetEdit: 'common-model-preset-edit',
   commonModelPresetAdd: 'common-model-preset-add',
   commonModelPresetRemove: 'common-model-preset-remove',
   commonModelPresetImportST: 'common-model-preset-import-st',
+  commonModelPresetTrigger: 'common-model-preset-trigger',
+  commonModelPresetTrial: 'common-model-preset-trial',
 
   // 后台生图（文生图 / 图生图）
   imageGenerate: 'image-generate',
+
+  // 生图配置与人工管理
+  loraList: 'lora-list',
+  loraEdit: 'lora-edit',
+  albumList: 'album-list',
+  albumAdd: 'album-add',
+  albumEdit: 'album-edit',
+  albumSceneBind: 'album-scene-bind',
+  albumDetail: 'album-detail',
+  albumCoverSet: 'album-cover-set',
+  albumRemove: 'album-remove',
+  scenePublishList: 'scene-publish-list',
+  scenePublishReview: 'scene-publish-review',
 
   // 模型token
   commonModelTokenList: 'common-model-token-list',
@@ -146,6 +162,18 @@ export const apiRoute = {
   // 角色卡
   amusementList: 'amusement-list',
   amusementDetail: 'amusement-edit-info',
+  amusementSceneList: 'amusement-scene-list',
+  amusementSceneSuggest: 'amusement-scene-suggest',
+  amusementSceneSave: 'amusement-scene-save',
+  amusementSceneRemove: 'amusement-scene-remove',
+  amusementSceneImageList: 'amusement-scene-image-list',
+  amusementSceneImageRemove: 'amusement-scene-image-remove',
+  amusementSceneImageRemoveBatch: 'amusement-scene-image-remove-batch',
+  amusementSceneReorder: 'amusement-scene-reorder',
+  amusementSceneGenerate: 'amusement-scene-generate',
+  amusementSceneGenerateRetry: 'amusement-scene-generate-retry',
+  amusementSceneGenerateStatus: 'amusement-scene-generate/status',
+  amusementImagePromptGenerate: 'amusement-image-prompt-generate',
   amusementAdd: 'amusement-add',
   amusementEdit: 'amusement-edit',
   amusementRemove: 'amusement-remove',

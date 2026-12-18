@@ -104,6 +104,10 @@ export default defineNuxtConfig({
       '/admin': {
         target: process.env.API_BASE_URL,
         changeOrigin: true
+      },
+      '/x': {
+        target: process.env.API_BASE_URL,
+        changeOrigin: true
       }
     }
   },

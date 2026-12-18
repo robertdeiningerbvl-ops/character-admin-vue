@@ -976,6 +976,15 @@ onActivated(() => {
                         {{ item.name }}
                       </h3>
                     </div>
+                    <UButton
+                      v-if="state.activeTab !== 4"
+                      variant="ghost"
+                      size="xs"
+                      icon="i-lucide-images"
+                      label="图集"
+                      class="opacity-0 group-hover:opacity-100 -mt-1"
+                      @click.stop="router.push(`/amusement/album/${item.id}`)"
+                    />
                     <UDropdownMenu
                       v-if="state.activeTab !== 4"
                       :items="[

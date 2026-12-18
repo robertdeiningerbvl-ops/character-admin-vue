@@ -114,6 +114,11 @@ export function getCommonModelPresetList(params?: any) {
   return request.get<any>(apiRoute.commonModelPresetList, params)
 }
 
+/** 单个模型预设详情 */
+export function getCommonModelPreset(params?: any) {
+  return request.get<any>(apiRoute.commonModelPresetGet, params)
+}
+
 /** 模型预设新增 */
 export function addCommonModelPreset(data: any) {
   return request.post<any>(apiRoute.commonModelPresetAdd, data)
@@ -135,7 +140,85 @@ export function importCommonModelPresetST(data: {
   ty: number
   content: string
 }) {
-  return request.post<any>(apiRoute.commonModelPresetImportST, data)
+  const formData = new FormData()
+  formData.append('name', data.name)
+  formData.append('ty', String(data.ty))
+  formData.append('content', data.content)
+
+  return request.post<any>(apiRoute.commonModelPresetImportST, formData, {
+    headers: { 'content-type': 'multipart/form-data' }
+  })
+}
+
+/** 触发酒馆(SillyTavern)预设模板测试 */
+export function triggerCommonModelPreset(data: FormData) {
+  return request.post<any>(apiRoute.commonModelPresetTrigger, data, {
+    headers: { 'content-type': 'multipart/form-data' },
+    silent: true
+  })
+}
+
+/** 完整试跑酒馆(SillyTavern)预设 */
+export function trialCommonModelPreset(data: FormData) {
+  return request.post<any>(apiRoute.commonModelPresetTrial, data, {
+    headers: { 'content-type': 'multipart/form-data' },
+    silent: true
+  })
+}
+
+/** LoRA 白名单列表 */
+export function getLoraList(params?: any) {
+  return request.get<any>(apiRoute.loraList, params)
+}
+
+/** 人工修改 LoRA 白名单条目 */
+export function editLora(data: any) {
+  return request.post<any>(apiRoute.loraEdit, data)
+}
+
+/** 获取某张卡的所有图集 */
+export function getAlbumList(params?: any) {
+  return request.get<any>(apiRoute.albumList, params)
+}
+
+/** 新建图集 */
+export function addAlbum(data: any) {
+  return request.post<any>(apiRoute.albumAdd, data)
+}
+
+/** 编辑图集 */
+export function editAlbum(data: any) {
+  return request.post<any>(apiRoute.albumEdit, data)
+}
+
+/** 批量把场景归入图集（album_id=0 表示解除归属） */
+export function bindAlbumScene(data: { album_id: number, scene_ids: string }) {
+  return request.post<any>(apiRoute.albumSceneBind, data)
+}
+
+/** 图集详情（含所有场景和图片） */
+export function getAlbumDetail(params?: any) {
+  return request.get<any>(apiRoute.albumDetail, params)
+}
+
+/** 手动设置图集封面 */
+export function setAlbumCover(data: { album_id: number, image_id: number }) {
+  return request.post<any>(apiRoute.albumCoverSet, data)
+}
+
+/** 软删除图集 */
+export function removeAlbum(data: { id: number }) {
+  return request.post<any>(apiRoute.albumRemove, data)
+}
+
+/** 待审核插图列表 */
+export function getScenePublishList(params?: any) {
+  return request.get<any>(apiRoute.scenePublishList, params)
+}
+
+/** 审核插图（通过 / 拒绝） */
+export function reviewScenePublish(data: { image_id: string, action: 'approve' | 'reject' }) {
+  return request.post<any>(apiRoute.scenePublishReview, data)
 }
 
 /** 模型token列表 */

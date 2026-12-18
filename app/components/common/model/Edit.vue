@@ -46,6 +46,13 @@ const streamEnabled = computed({
   set: (val) => { state.form.stream = val ? 1 : 0 }
 })
 
+const strictSTEnabled = computed({
+  get: () => isStrictSTEnabled(state.form.extra_params),
+  set: (val) => {
+    state.form.extra_params = mergeStrictST(state.form.extra_params, val)
+  }
+})
+
 const state = reactive({
   loading: false,
   testing: false,
@@ -55,6 +62,51 @@ const state = reactive({
   backendOptions: [] as any[],
   backendList: [] as any[]
 })
+
+function parseExtraParams(raw: any): Record<string, any> {
+  if (raw && typeof raw === 'object') {
+    return { ...raw }
+  }
+  if (typeof raw === 'string' && raw.trim()) {
+    try {
+      return JSON.parse(raw)
+    } catch {
+      return {}
+    }
+  }
+  return {}
+}
+
+function isStrictSTEnabled(raw: any): boolean {
+  const value = parseExtraParams(raw).strict_st
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number') return value !== 0
+  if (typeof value === 'string') {
+    const normalized = value.toLowerCase()
+    return normalized === '1' || normalized === 'true' || normalized === 'on'
+  }
+  return false
+}
+
+function mergeStrictST(raw: any, enabled: boolean): string {
+  let params: Record<string, any> = {}
+  if (raw && typeof raw === 'object') {
+    params = { ...raw }
+  } else if (typeof raw === 'string' && raw.trim()) {
+    try {
+      params = JSON.parse(raw)
+    } catch {
+      return enabled ? '{"strict_st":1}' : raw
+    }
+  }
+
+  if (enabled) {
+    params.strict_st = 1
+  } else {
+    delete params.strict_st
+  }
+  return Object.keys(params).length > 0 ? JSON.stringify(params) : ''
+}
 
 // 表单验证规则
 const validate = (formState: any): Array<{ path: string; message: string }> => {
@@ -116,6 +168,7 @@ async function onSubmit() {
     if (postForm.price != null) {
       postForm.price = Math.round(postForm.price * 100)
     }
+    postForm.extra_params = mergeStrictST(postForm.extra_params, strictSTEnabled.value)
     const { error } = await (postForm.id ? updateCommonModel : addCommonModel)(postForm)
     if (!error) {
       toast.add({ title: '保存成功', color: 'success' })
@@ -269,6 +322,12 @@ watch(() => props.dialog, (val) => {
               <div class="flex items-center h-9">
                 <USwitch v-model="stateEnabled" />
                 <span class="ml-2 text-sm">{{ stateEnabled ? '启用' : '关闭' }}</span>
+              </div>
+            </UFormField>
+            <UFormField label="严格 ST" name="strict_st" hint="在 extra_params 中写入 strict_st=1">
+              <div class="flex items-center h-9">
+                <USwitch v-model="strictSTEnabled" />
+                <span class="ml-2 text-sm">{{ strictSTEnabled ? '开启' : '关闭' }}</span>
               </div>
             </UFormField>
           </div>

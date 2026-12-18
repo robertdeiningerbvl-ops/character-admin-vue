@@ -81,6 +81,7 @@ const configGroups = reactive([
       { key: 'OS', label: '系统优化', icon: 'lucide:cpu' },
       { key: 'KNOT', label: '聊天总结', icon: 'lucide:message-circle' },
       { key: 'DOCTOR_CONFIG', label: '创作管理', icon: 'lucide:pen-tool' },
+      { key: 'SCENE_IMAGE_CONFIG', label: '生图配置', icon: 'lucide:image' },
       { key: 'RIGHT_NAV', label: '右侧导航标记', icon: 'lucide:navigation' },
       { key: 'PRO_DOMAIN', label: '推广域名', icon: 'lucide:link' }
     ]
@@ -107,12 +108,13 @@ const configGroups = reactive([
 type AdvField = {
   k: string
   label: string
-  type: 'switch01' | 'switch02' | 'number' | 'text' | 'password'
+  type: 'switch01' | 'switch02' | 'number' | 'text' | 'password' | 'select'
   hint?: string
   min?: number
   max?: number
   step?: number
   def?: any // 库里没有该字段时显示的值（与后端默认一致）
+  options?: { label: string, value: string }[]
 }
 const advancedSchemas: Record<string, { desc: string[], fields: AdvField[] }> = {
   SITE_CONFIG: {
@@ -143,7 +145,49 @@ const advancedSchemas: Record<string, { desc: string[], fields: AdvField[] }> = 
       { k: 'sentry_dsn', label: 'Sentry DSN', type: 'text' },
       { k: 'sentry_environment', label: 'Sentry 环境名', type: 'text', def: 'production' },
       { k: 'sentry_sample_rate', label: 'Sentry 采样率', type: 'number', min: 0, max: 1, step: 0.1, def: 1, hint: '0–1' },
-      { k: 'web_vitals_sample_rate', label: 'Web Vitals 采样率', type: 'number', min: 0, max: 1, step: 0.1, def: 1, hint: '0–1' }
+      { k: 'web_vitals_sample_rate', label: 'Web Vitals 采样率', type: 'number', min: 0, max: 1, step: 0.1, def: 1, hint: '0–1' },
+      { k: 'card_scene_generate_enabled', label: '建卡出图总开关', type: 'switch01', def: 0, hint: '关闭时作者侧 LoRA 选择、场景清单、出图按钮全部隐藏' },
+      { k: 'lora_picker_enabled', label: 'LoRA 选择器', type: 'switch01', def: 0, hint: '建卡页「绑定 LoRA」入口，依赖建卡出图总开关' },
+      { k: 'scene_auto_bg_enabled', label: '背景随剧情切换', type: 'switch01', def: 0, hint: '关闭时所有会话不再自动切换背景' },
+      { k: 'scene_image_publish_enabled', label: '场景插图公开入口', type: 'switch01', def: 0, hint: '关闭时用户不显示「公开」按钮' }
+    ]
+  },
+  SCENE_IMAGE_CONFIG: {
+    desc: [
+      '生图后端配置，只影响服务端生成逻辑，不会下发给 H5 用户。',
+      '只改需要调整的字段，其他字段会保留原值；修改 Civitai 参数前请先确认已测试。'
+    ],
+    fields: [
+      { k: 'scene_image_price', label: '场景插图价格', type: 'number', min: 0, step: 1, def: 600, hint: '1/100 妖力，600 = 6 妖力' },
+      { k: 'card_regen_price', label: '建卡出图重抽价格', type: 'number', min: 0, step: 1, def: 300, hint: '1/100 妖力，300 = 3 妖力' },
+      { k: 'card_first_batch_free_daily', label: '首批出图每日免费次数', type: 'number', min: 0, step: 1, def: 2 },
+      { k: 'scene_image_vip_free_daily.0', label: '普通用户每日免费次数', type: 'number', min: 0, step: 1, def: 0 },
+      { k: 'scene_image_vip_free_daily.1', label: 'VIP1 每日免费次数', type: 'number', min: 0, step: 1, def: 2 },
+      { k: 'scene_image_vip_free_daily.2', label: 'VIP2 每日免费次数', type: 'number', min: 0, step: 1, def: 5 },
+      { k: 'scene_image_vip_free_daily.3', label: 'VIP3 每日免费次数', type: 'number', min: 0, step: 1, def: 15 },
+      { k: 'publish_reward_user', label: '公开者奖励', type: 'number', min: 0, step: 1, def: 0, hint: '1/100 妖力，0 = 不发' },
+      { k: 'publish_reward_author', label: '作者奖励', type: 'number', min: 0, step: 1, def: 0, hint: '1/100 妖力，0 = 不发' },
+      { k: 'ip_card_policy', label: 'IP 角色卡政策', type: 'select', def: 'restrict', options: [
+        { label: 'restrict（默认，不发作者分成）', value: 'restrict' },
+        { label: 'forbid（隐藏 IP LoRA，禁止出图）', value: 'forbid' },
+        { label: 'allow（完全放开）', value: 'allow' }
+      ] },
+      { k: 'image_content_level', label: '内容级别', type: 'select', def: 'conservative', options: [
+        { label: 'conservative（默认，拒绝露骨内容）', value: 'conservative' },
+        { label: 'explicit（允许成人卡露骨内容）', value: 'explicit' }
+      ] },
+      { k: 'scene_switch_confirm_count', label: '场景确认次数', type: 'number', min: 1, max: 5, step: 1, def: 2, hint: '连续几条回复判断到同一场景才切换' },
+      { k: 'scene_switch_min_dwell_turns', label: '切换后最少停留轮数', type: 'number', min: 3, max: 10, step: 1, def: 5 },
+      { k: 'scene_wrong_auto_disable_rate', label: '「画面不对」自动关闭阈值', type: 'number', min: 0.01, max: 0.2, step: 0.01, def: 0.03, hint: '近 7 天点击率超过该比例自动关闭该卡背景切换' },
+      { k: 'scene_auto_bg_allow_no_lora', label: '无角色 LoRA 也允许背景切换', type: 'switch01', def: 0 },
+      { k: 'scene_image_reuse_enabled', label: '复用已有匹配图片', type: 'switch01', def: 0, hint: '相同场景 / 时段 / 表情直接返回，不重新生图' },
+      { k: 'civitai_checkpoint_air', label: '底模 AIR', type: 'text', def: 'urn:air:sdxl:checkpoint:civitai:827184@2883731', hint: '已验证值，不要随意改' },
+      { k: 'civitai_image_width', label: '生成宽度', type: 'number', min: 64, step: 8, def: 832 },
+      { k: 'civitai_image_height', label: '生成高度', type: 'number', min: 64, step: 8, def: 1216 },
+      { k: 'civitai_steps', label: '采样步数', type: 'number', min: 1, step: 1, def: 25 },
+      { k: 'civitai_cfg_scale', label: '提示词引导强度', type: 'number', min: 0, step: 0.5, def: 6 },
+      { k: 'lora_sync_limit', label: 'LoRA 同步上限', type: 'number', min: 0, step: 1, def: 2000 },
+      { k: 'lora_sync_base_models', label: 'LoRA 同步底模', type: 'text', def: '["Illustrious","SDXL 1.0"]', hint: 'JSON 数组或逗号分隔字符串' }
     ]
   },
   LINGDAN_EXCHANGE_BONUS: {
@@ -251,6 +295,23 @@ const advancedSchemas: Record<string, { desc: string[], fields: AdvField[] }> = 
 }
 const isAdvancedKey = (key: string) => key in advancedSchemas
 
+function getNested(obj: Record<string, any>, key: string) {
+  return key.split('.').reduce((acc: any, part: string) => (acc == null ? undefined : acc[part]), obj)
+}
+
+function setNested(obj: Record<string, any>, key: string, value: any) {
+  const parts = key.split('.')
+  let current = obj
+  for (let i = 0; i < parts.length - 1; i++) {
+    const part = parts[i]!
+    if (current[part] == null || typeof current[part] !== 'object') {
+      current[part] = {}
+    }
+    current = current[part]
+  }
+  current[parts[parts.length - 1]!] = value
+}
+
 /* 错误告警：发送测试消息（按已保存的配置） */
 const alertTesting = ref(false)
 const sendAlertTest = async () => {
@@ -286,11 +347,12 @@ const fetchAdvanced = async (key: string) => {
   adv.raw = raw
   const form: Record<string, any> = {}
   for (const f of advancedSchemas[key]!.fields) {
-    const v = raw[f.k]
+    const v = getNested(raw, f.k)
     const has = v !== undefined && v !== null && v !== ''
     if (f.type === 'switch01') form[f.k] = has ? (v === true || Number(v) === 1) : Number(f.def) === 1
     else if (f.type === 'switch02') form[f.k] = has ? Number(v) === 2 : Number(f.def) === 2
     else if (f.type === 'number') form[f.k] = has ? Number(v) : f.def
+    else if (f.type === 'select') form[f.k] = has ? String(v) : (f.def ?? f.options?.[0]?.value ?? '')
     else form[f.k] = has ? String(v) : (f.def ?? '')
   }
   adv.form = form
@@ -302,8 +364,8 @@ const saveAdvanced = async () => {
   const out: Record<string, any> = { ...adv.raw }
   for (const f of advancedSchemas[key]!.fields) {
     const v = adv.form[f.k]
-    if (f.type === 'switch01') out[f.k] = v ? 1 : 0
-    else if (f.type === 'switch02') out[f.k] = v ? 2 : 0
+    if (f.type === 'switch01') setNested(out, f.k, v ? 1 : 0)
+    else if (f.type === 'switch02') setNested(out, f.k, v ? 2 : 0)
     else if (f.type === 'number') {
       const n = Number(v)
       if (v === '' || v === null || v === undefined || !Number.isFinite(n)) {
@@ -314,8 +376,8 @@ const saveAdvanced = async () => {
         toast.add({ title: `${f.label}须在 ${f.min ?? '-∞'}–${f.max ?? '∞'} 之间`, color: 'error' })
         return
       }
-      out[f.k] = n
-    } else out[f.k] = String(v ?? '').trim()
+      setNested(out, f.k, n)
+    } else setNested(out, f.k, String(v ?? '').trim())
   }
   saving.value = true
   try {
@@ -1493,8 +1555,14 @@ onActivated(() => init())
                 <USwitch v-model="adv.form[f.k]" />
               </div>
               <UFormField v-else :label="f.label" :hint="f.hint">
+                <USelect
+                  v-if="f.type === 'select'"
+                  v-model="adv.form[f.k]"
+                  :items="f.options || []"
+                  class="w-full"
+                />
                 <UInput
-                  v-if="f.type === 'number'"
+                  v-else-if="f.type === 'number'"
                   v-model.number="adv.form[f.k]"
                   type="number"
                   :min="f.min"

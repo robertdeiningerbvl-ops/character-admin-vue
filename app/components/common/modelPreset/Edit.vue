@@ -35,6 +35,13 @@ const roleOptions = [
   { label: 'assistant', value: 'assistant' }
 ]
 
+const platformFlagOptions = [
+  { key: 'disable_forbid_overrides', label: '忽略 forbid_overrides', desc: '角色卡 system_prompt 优先' },
+  { key: 'disable_state', label: '不注入状态快照', desc: '关闭平台状态 JSON' },
+  { key: 'disable_reply_chars', label: '不注入篇幅控制', desc: '关闭平台篇幅提示' },
+  { key: 'disable_dialogue_focus', label: '不注入对话优化', desc: '关闭朗读 / 对白优化控制' }
+]
+
 const stateEnabled = computed({
   get: () => state.form.state === 2,
   set: (val) => { state.form.state = val ? 2 : 0 }
@@ -53,6 +60,13 @@ const state = reactive({
     openai_max_tokens: 4096,
     openai_max_context: 128000
   } as Record<string, number>,
+  platformFlags: {
+    disable_forbid_overrides: false,
+    disable_state: false,
+    disable_reply_chars: false,
+    disable_dialogue_focus: false
+  } as Record<string, boolean>,
+  originalContent: {} as Record<string, any>,
   prompts: [] as any[],
   editingPrompt: null as any,
   editingIndex: -1,
@@ -88,9 +102,15 @@ const paramGroups = [
 const parseContent = (content: string) => {
   try {
     const obj = JSON.parse(content)
+    state.originalContent = cloneDeep(obj)
     paramGroups.forEach(g => g.items.forEach((p) => {
       if (obj[p.key] !== undefined) state.params[p.key] = obj[p.key]
     }))
+    platformFlagOptions.forEach((flag) => {
+      if (obj[flag.key] !== undefined) {
+        state.platformFlags[flag.key] = Boolean(obj[flag.key])
+      }
+    })
     state.prompts = Array.isArray(obj.prompts) ? obj.prompts : []
   } catch { resetParams() }
 }
@@ -101,10 +121,22 @@ const resetParams = () => {
     frequency_penalty: 0, presence_penalty: 0, repetition_penalty: 1,
     openai_max_tokens: 4096, openai_max_context: 128000
   }
+  state.platformFlags = {
+    disable_forbid_overrides: false,
+    disable_state: false,
+    disable_reply_chars: false,
+    disable_dialogue_focus: false
+  }
+  state.originalContent = {}
   state.prompts = []
 }
 
-const buildContent = () => JSON.stringify({ ...state.params, prompts: state.prompts })
+const buildContent = () => JSON.stringify({
+  ...state.originalContent,
+  ...state.params,
+  ...state.platformFlags,
+  prompts: state.prompts
+})
 
 async function onSubmit() {
   state.loading = true
@@ -332,6 +364,31 @@ watch(() => props.dialog, (val) => {
                   />
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 平台开关 -->
+        <div class="mt-6 p-4 rounded-lg bg-(--ui-bg-elevated) border border-(--ui-border)">
+          <div class="flex items-center gap-2 mb-4">
+            <UIcon name="i-lucide-toggle-right" class="w-4 h-4 text-(--ui-primary)" />
+            <span class="text-sm font-medium">平台开关</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div
+              v-for="flag in platformFlagOptions"
+              :key="flag.key"
+              class="flex items-center justify-between gap-4 p-3 rounded-lg bg-(--ui-bg)"
+            >
+              <div>
+                <div class="text-sm font-medium">
+                  {{ flag.label }}
+                </div>
+                <div class="text-xs text-(--ui-text-muted)">
+                  {{ flag.desc }}
+                </div>
+              </div>
+              <USwitch v-model="state.platformFlags[flag.key]" />
             </div>
           </div>
         </div>
