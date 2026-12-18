@@ -394,7 +394,7 @@ const openGenerateDialog = () => {
 }
 
 const openAlbumGenerate = (album: any) => {
-  state.generateMode = 'album'
+  state.generateMode = 'first_batch'
   state.generateAlbum = album
   state.generateAlbumId = album.album_id ?? album.id
   state.generateSceneId = 0
@@ -486,10 +486,6 @@ const pollGenerateStatus = async () => {
 
 const submitGenerate = async () => {
   if (!cardId.value) return
-  if (state.generateMode === 'album' && !state.generateAlbumId) {
-    toast.add({ title: '请选择要出图的图集', color: 'error' })
-    return
-  }
   if (state.generateMode === 'single' && !state.generateSceneId) {
     toast.add({ title: '单张生成时请选择场景', color: 'error' })
     return
@@ -498,11 +494,8 @@ const submitGenerate = async () => {
   state.generating = true
   try {
     const payload: any = { card_id: cardId.value, mode: state.generateMode }
-    if (state.generateMode === 'album') {
+    if (state.generateMode === 'first_batch' && state.generateAlbumId) {
       payload.album_id = state.generateAlbumId
-      if (state.generateSceneId) {
-        payload.scene_id = state.generateSceneId
-      }
     }
     if (state.generateMode === 'single') {
       payload.scene_id = state.generateSceneId
@@ -767,16 +760,15 @@ onMounted(() => {
                 v-model="state.generateMode"
                 :items="[
                   { label: '首批全场景', value: 'first_batch' },
-                  { label: '图集内出图', value: 'album' },
                   { label: '单张生成', value: 'single' }
                 ]"
               />
             </UFormField>
-            <UFormField v-if="state.generateMode === 'album'" label="目标图集">
+            <UFormField v-if="state.generateMode === 'first_batch'" label="绑定图集" hint="选图集后首批生图会归属该图集；不选则不归属">
               <USelect
                 v-model="state.generateAlbumId"
-                :items="albumSelectOptions"
-                placeholder="选择图集"
+                :items="singleAlbumOptions"
+                placeholder="不绑定图集"
               />
             </UFormField>
             <UFormField v-if="state.generateMode === 'single'" label="绑定图集" hint="不选则不归属图集">
@@ -786,11 +778,11 @@ onMounted(() => {
                 placeholder="不绑定图集"
               />
             </UFormField>
-            <UFormField v-if="state.generateMode === 'single' || state.generateMode === 'album'" label="场景" hint="album 模式可不选，默认整本图集">
+            <UFormField v-if="state.generateMode === 'single'" label="场景">
               <USelect
                 v-model="state.generateSceneId"
                 :items="state.scenes.map(scene => ({ label: scene.name || `场景 ${scene.scene_id}`, value: scene.scene_id }))"
-                :placeholder="state.generateMode === 'single' ? '选择场景' : '选择场景（可选，默认整本图集）'"
+                placeholder="选择场景"
               />
             </UFormField>
           </div>
