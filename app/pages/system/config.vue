@@ -81,7 +81,7 @@ const configGroups = reactive([
       { key: 'OS', label: '系统优化', icon: 'lucide:cpu' },
       { key: 'KNOT', label: '聊天总结', icon: 'lucide:message-circle' },
       { key: 'DOCTOR_CONFIG', label: '创作管理', icon: 'lucide:pen-tool' },
-      { key: 'SCENE_IMAGE_CONFIG', label: '生图配置', icon: 'lucide:image' },
+      { key: 'SCENE_IMAGE_CONFIG', label: 'Civitai 生图配置', icon: 'lucide:image' },
       { key: 'RIGHT_NAV', label: '右侧导航标记', icon: 'lucide:navigation' },
       { key: 'PRO_DOMAIN', label: '推广域名', icon: 'lucide:link' }
     ]
