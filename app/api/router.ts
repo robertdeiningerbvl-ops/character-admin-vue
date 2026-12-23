@@ -70,6 +70,7 @@ export const apiRoute = {
   commonModelAdd: 'common-model-add',
   commonModelTest: 'common-model-test',
   commonModelConsumeStatisticsList: 'common-model-consume-statistics-list',
+  chatPromptPreview: 'chat-prompt-preview',
   llmRouterBackendList: 'llm-router-backend-list',
 
   // 模型预设

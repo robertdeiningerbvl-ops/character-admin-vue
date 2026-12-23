@@ -104,6 +104,11 @@ export function getCommonModelConsumeStatisticsList(params?: any) {
   return request.get<any>(apiRoute.commonModelConsumeStatisticsList, params)
 }
 
+/** 聊天 prompt 预览（不调用模型） */
+export function getChatPromptPreview(params?: any) {
+  return request.get<any>(apiRoute.chatPromptPreview, params)
+}
+
 /** LLM路由后端列表 */
 export function getLlmRouterBackendList(params?: any) {
   return request.get<any>(apiRoute.llmRouterBackendList, params)
