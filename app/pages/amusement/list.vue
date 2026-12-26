@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getAmusementList, removeAmusement, hardRemoveAmusement, getCommonTagList, updateAmusementState, getAmusementCategoryList, getAmusementDetail, generateAmusementCover, generateAmusementTags } from '@/api'
+import { getAmusementList, removeAmusement, hardRemoveAmusement, getCommonTagList, updateAmusementState, getAmusementCategoryList, getAmusementDetail, generateAmusementCover, generateAmusementTags, generateAutoGallery } from '@/api'
 
 definePageMeta({
   layout: 'app'
@@ -88,6 +88,12 @@ const hardDelRowConfirm = async (record: any) => {
     toast.add({ title: '物理删除成功', color: 'success' })
     loadCurrentList()
   }
+}
+
+// 单卡触发图册与回忆自动生成
+const quickGenerateAutoGallery = async (item: any) => {
+  const { error } = await generateAutoGallery({ card_id: item.id })
+  toast.add({ title: error ? '生成失败' : '已加入生成队列', color: error ? 'error' : 'success' })
 }
 
 // 设置推荐
@@ -239,6 +245,7 @@ const batchActionConfig: Record<string, { label: string; field: string; targetVa
   monthRecommend: { label: '月推', field: 'month_recommend', targetValue: '' },
   generateCover: { label: '生成封面', field: '', targetValue: null },
   generateTags: { label: '生成标签', field: '', targetValue: null },
+  generateAutoGallery: { label: '生成图册与回忆', field: '', targetValue: null },
   delete: { label: '删除', field: '', targetValue: null },
   dateRecommend: { label: '日期推荐', field: 'recommend_time', targetValue: '' },
   hardDelete: { label: '物理删除', field: '', targetValue: null }
@@ -318,6 +325,10 @@ const executeBatchAction = async () => {
         const { data, error } = await generateAmusementTags(params)
         result.status = error ? 'error' : 'success'
         result.msg = error ? '生成失败' : (data?.tags?.length ? `生成标签：${data.tags.join('、')}` : '已生成')
+      } else if (state.batchAction === 'generateAutoGallery') {
+        const { error } = await generateAutoGallery({ card_id: item.id })
+        result.status = error ? 'error' : 'success'
+        result.msg = error ? '生成失败' : '已加入队列'
       } else {
         const { error } = await updateAmusementState({ id: item.id, [config.field]: config.targetValue })
         result.status = error ? 'error' : 'success'
@@ -873,6 +884,7 @@ onActivated(() => {
         <UButton size="sm" @click="openBatchModal('dateRecommend')">日期推荐</UButton>
         <UButton size="sm" @click="openBatchModal('generateCover')">生成封面</UButton>
         <UButton size="sm" color="neutral" variant="outline" @click="openBatchModal('generateTags')">生成标签</UButton>
+        <UButton size="sm" @click="openBatchModal('generateAutoGallery')">生成图册与回忆</UButton>
         <UButton size="sm" color="error" @click="openBatchModal('delete')">删除</UButton>
         <div class="h-4 w-px bg-gray-200 dark:bg-gray-700" />
         <UButton size="sm" variant="ghost" @click="state.selectedIds.clear(); state.selectedIds = new Set()">取消选择</UButton>
@@ -995,7 +1007,8 @@ onActivated(() => {
                           { label: item.day_recommend === 2 ? '取消日推' : '设为日推', icon: 'i-lucide-sun', onSelect: () => setDailyRecommend(item) },
                           { label: '周推设置', icon: 'i-lucide-calendar-days', onSelect: () => openWeekPicker(item) },
                           { label: '月推设置', icon: 'i-lucide-calendar-range', onSelect: () => openMonthPicker(item) },
-                          { label: '日期推荐', icon: 'i-lucide-calendar', onSelect: () => openDatePicker(item) }
+                          { label: '日期推荐', icon: 'i-lucide-calendar', onSelect: () => openDatePicker(item) },
+                          { label: '生成图册与回忆', icon: 'i-lucide-sparkles', onSelect: () => quickGenerateAutoGallery(item) }
                         ],
                         [
                           { label: '删除', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => dialog.open({ color: 'error', title: '删除数据', description: '您确定要删除吗？', onPositiveClick() { delRowConfirm(item) } }) }

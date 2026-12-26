@@ -91,6 +91,21 @@ export function getAmusementSceneGenerateStatus(params?: any) {
   return request.get<any>(apiRoute.amusementSceneGenerateStatus, params)
 }
 
+/** 触发角色图册与回忆自动生成（单卡，异步） */
+export function generateAutoGallery(data: { card_id: number }) {
+  return request.post<any>(apiRoute.autoGalleryGenerate, data)
+}
+
+/** 批量回填角色图册与回忆（异步） */
+export function backfillAutoGallery(data?: { limit?: number }) {
+  return request.post<any>(apiRoute.autoGalleryBackfill, data || {})
+}
+
+/** 查询单卡自动生成进度 */
+export function getAutoGalleryStatus(params?: { card_id: number }) {
+  return request.get<any>(apiRoute.autoGalleryStatus, params)
+}
+
 /** 新增角色卡 */
 export function addAmusement(data: any) {
   return request.post<any>(apiRoute.amusementAdd, data)

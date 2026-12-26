@@ -98,6 +98,9 @@ export const apiRoute = {
   albumRemove: 'album-remove',
   scenePublishList: 'scene-publish-list',
   scenePublishReview: 'scene-publish-review',
+  autoGalleryGenerate: 'auto-gallery-generate',
+  autoGalleryBackfill: 'auto-gallery-backfill',
+  autoGalleryStatus: 'auto-gallery-status',
 
   // 模型token
   commonModelTokenList: 'common-model-token-list',

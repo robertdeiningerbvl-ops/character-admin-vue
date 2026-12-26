@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { h, resolveComponent } from 'vue'
-import { getAmusementSceneList, suggestAmusementScene, saveAmusementScene, removeAmusementScene, reorderAmusementScene, generateAmusementScene, retryAmusementScene, generateImagePrompt, getAmusementSceneGenerateStatus, getCommonModelList } from '@/api'
+import { getAmusementSceneList, suggestAmusementScene, saveAmusementScene, removeAmusementScene, reorderAmusementScene, generateAmusementScene, retryAmusementScene, generateImagePrompt, getAmusementSceneGenerateStatus, getCommonModelList, generateAutoGallery, getAutoGalleryStatus } from '@/api'
 
 definePageMeta({ layout: 'app' })
 defineOptions({ name: 'AmusementAlbumManage' })
@@ -115,7 +115,10 @@ const state = reactive({
   taskReason: '',
   polling: null as any,
   previewImage: '',
-  showPreview: false
+  showPreview: false,
+  autoGenerating: false,
+  autoStatus: null as any,
+  autoPolling: null as any
 })
 
 const albumName = (albumId: number) => {
@@ -559,9 +562,53 @@ onBeforeUnmount(() => {
   if (state.polling) clearTimeout(state.polling)
 })
 
+const loadAutoGalleryStatus = async () => {
+  if (!cardId.value) return
+  const { data, error } = await getAutoGalleryStatus({ card_id: cardId.value })
+  if (!error && data) {
+    state.autoStatus = data
+  }
+}
+
+const runAutoGallery = async () => {
+  if (!cardId.value) return
+  state.autoGenerating = true
+  const { error } = await generateAutoGallery({ card_id: cardId.value })
+  state.autoGenerating = false
+  if (!error) {
+    toast.add({ title: '已加入生成队列', color: 'success' })
+    await loadAutoGalleryStatus()
+    startAutoGalleryPolling()
+  }
+}
+
+const startAutoGalleryPolling = () => {
+  stopAutoGalleryPolling()
+  state.autoPolling = setInterval(async () => {
+    await loadAutoGalleryStatus()
+    if (state.autoStatus?.done && !state.autoStatus?.pending_image_tasks) {
+      stopAutoGalleryPolling()
+      await loadData()
+      toast.add({ title: '图册与回忆生成完成', color: 'success' })
+    }
+  }, 5000)
+}
+
+const stopAutoGalleryPolling = () => {
+  if (state.autoPolling) {
+    clearInterval(state.autoPolling)
+    state.autoPolling = null
+  }
+}
+
 onMounted(() => {
   loadData()
   loadPromptModels()
+  loadAutoGalleryStatus()
+})
+
+onUnmounted(() => {
+  stopAutoGalleryPolling()
 })
 </script>
 
@@ -571,9 +618,65 @@ onMounted(() => {
       <UButton icon="i-lucide-arrow-left" color="neutral" variant="ghost" @click="router.push('/amusement/list')" />
       <h2 class="text-lg font-semibold">图集管理</h2>
       <UBadge color="neutral" variant="subtle">卡 ID：{{ cardId }}</UBadge>
+      <UButton
+        icon="i-lucide-sparkles"
+        :loading="state.autoGenerating"
+        class="ml-auto"
+        @click="runAutoGallery"
+      >
+        生成图册与回忆
+      </UButton>
     </div>
 
     <UTabs v-model="activeTab" :items="tabItems" value-key="key" :content="false" class="w-fit" />
+
+    <div
+      v-if="state.autoStatus"
+      class="mt-4 p-4 rounded-lg border border-(--ui-border) bg-(--ui-bg-elevated)"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <UIcon name="i-lucide-activity" class="w-4 h-4 text-(--ui-primary)" />
+          <span class="text-sm font-medium text-(--ui-text-highlighted)">图册与回忆生成进度</span>
+          <UBadge
+            size="xs"
+            :color="state.autoStatus.done ? 'success' : 'warning'"
+            variant="subtle"
+          >
+            {{ state.autoStatus.done ? '已补齐' : '生成中' }}
+          </UBadge>
+        </div>
+        <UButton
+          size="xs"
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-refresh-cw"
+          @click="loadAutoGalleryStatus"
+        >
+          刷新
+        </UButton>
+      </div>
+      <div class="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+        <div>
+          <div class="text-(--ui-text-muted) text-xs">图册图片</div>
+          <div class="font-medium">{{ state.autoStatus.album_image_count }} 张</div>
+        </div>
+        <div>
+          <div class="text-(--ui-text-muted) text-xs">回忆阶段</div>
+          <div class="font-medium">{{ state.autoStatus.stage_count }} 个</div>
+        </div>
+        <div>
+          <div class="text-(--ui-text-muted) text-xs">回忆插图</div>
+          <div class="font-medium">{{ state.autoStatus.stage_images_done }} / {{ state.autoStatus.stage_count }}</div>
+        </div>
+        <div>
+          <div class="text-(--ui-text-muted) text-xs">排队 / 失败</div>
+          <div class="font-medium">
+            {{ state.autoStatus.pending_image_tasks }} / {{ state.autoStatus.failed_image_tasks }}
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div v-if="state.loading" class="flex items-center justify-center py-20">
       <UIcon name="i-lucide-loader" class="w-8 h-8 animate-spin text-(--ui-text-muted)" />
