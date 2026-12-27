@@ -66,7 +66,7 @@ const openRegen = async (row: any) => {
     page: 1,
     pagesize: 50,
     start_time: state.start,
-    end_time: state.end
+    end_time: `${state.end} 23:59:59`
   }
   if (state.groupBy === 'model') {
     params.model_id = row.model_id
@@ -286,9 +286,15 @@ const columns = computed(() => [
                 <div class="text-xs font-medium text-(--ui-text-highlighted)">用户输入</div>
                 <p class="text-sm whitespace-pre-wrap break-words">{{ r.regen_input || '—' }}</p>
               </div>
-              <div>
-                <div class="text-xs font-medium text-(--ui-text-muted)">被替换的旧回复</div>
-                <p class="text-sm whitespace-pre-wrap break-words text-(--ui-text-muted)">{{ r.regen_old_content || '—' }}</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <div class="text-xs font-medium text-(--ui-text-muted)">被替换的旧回复</div>
+                  <p class="text-sm whitespace-pre-wrap break-words text-(--ui-text-muted)">{{ r.regen_old_content || '—' }}</p>
+                </div>
+                <div>
+                  <div class="text-xs font-medium text-(--ui-primary)">重新生成后的新回复</div>
+                  <p class="text-sm whitespace-pre-wrap break-words">{{ r.regen_new_content || '（历史数据未记录）' }}</p>
+                </div>
               </div>
             </div>
           </div>

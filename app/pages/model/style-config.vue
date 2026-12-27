@@ -8,7 +8,7 @@ const toast = useToast()
 const dialog = useDialog()
 
 const statusOptions = [
-  { label: '全部状态', value: '' },
+  { label: '全部状态', value: null },
   { label: '展示', value: 'active' },
   { label: '隐藏', value: 'hidden' }
 ]
@@ -26,7 +26,7 @@ const state = reactive({
   page: 1,
   pageSize: 30,
   keyword: '',
-  status: '',
+  status: null as string | null,
   loraOptions: [] as { label: string, value: number }[],
   editDialog: false,
   editing: null as any,
@@ -76,7 +76,7 @@ const search = () => {
 
 const resetFilter = () => {
   state.keyword = ''
-  state.status = ''
+  state.status = null
   search()
 }
 
