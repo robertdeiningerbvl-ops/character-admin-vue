@@ -89,6 +89,10 @@ export const apiRoute = {
   // 生图配置与人工管理
   loraList: 'lora-list',
   loraEdit: 'lora-edit',
+  styleConfigList: 'style-config-list',
+  styleConfigSave: 'style-config-save',
+  styleConfigRemove: 'style-config-remove',
+  styleConfigPreview: 'style-config-preview',
   albumList: 'album-list',
   albumAdd: 'album-add',
   albumEdit: 'album-edit',
@@ -101,6 +105,7 @@ export const apiRoute = {
   autoGalleryGenerate: 'auto-gallery-generate',
   autoGalleryBackfill: 'auto-gallery-backfill',
   autoGalleryStatus: 'auto-gallery-status',
+  autoGalleryMemories: 'auto-gallery-memories',
 
   // 模型token
   commonModelTokenList: 'common-model-token-list',

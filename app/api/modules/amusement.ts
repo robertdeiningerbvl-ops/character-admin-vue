@@ -106,6 +106,11 @@ export function getAutoGalleryStatus(params?: { card_id: number }) {
   return request.get<any>(apiRoute.autoGalleryStatus, params)
 }
 
+/** 查询单卡回忆插图列表 */
+export function getAutoGalleryMemories(params?: { card_id: number }) {
+  return request.get<any>(apiRoute.autoGalleryMemories, params)
+}
+
 /** 新增角色卡 */
 export function addAmusement(data: any) {
   return request.post<any>(apiRoute.amusementAdd, data)

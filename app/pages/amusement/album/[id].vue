@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { h, resolveComponent } from 'vue'
-import { getAmusementSceneList, suggestAmusementScene, saveAmusementScene, removeAmusementScene, reorderAmusementScene, generateAmusementScene, retryAmusementScene, generateImagePrompt, getAmusementSceneGenerateStatus, getCommonModelList, generateAutoGallery, getAutoGalleryStatus } from '@/api'
+import { getAmusementSceneList, suggestAmusementScene, saveAmusementScene, removeAmusementScene, reorderAmusementScene, generateAmusementScene, retryAmusementScene, generateImagePrompt, getAmusementSceneGenerateStatus, getCommonModelList, generateAutoGallery, getAutoGalleryStatus, getAutoGalleryMemories } from '@/api'
 
 definePageMeta({ layout: 'app' })
 defineOptions({ name: 'AmusementAlbumManage' })
@@ -12,13 +12,14 @@ const dialog = useDialog()
 
 const cardId = computed(() => Number(route.params.id))
 
-type TabKey = 'scenes' | 'albums' | 'preview'
+type TabKey = 'scenes' | 'albums' | 'preview' | 'memories'
 const activeTab = ref<TabKey>('scenes')
 
 const tabItems = [
   { key: 'scenes', label: '场景管理', icon: 'i-lucide-list-tree' },
   { key: 'albums', label: '图集管理', icon: 'i-lucide-library' },
-  { key: 'preview', label: '图片预览', icon: 'i-lucide-images' }
+  { key: 'preview', label: '图片预览', icon: 'i-lucide-images' },
+  { key: 'memories', label: '回忆插图', icon: 'i-lucide-heart' }
 ]
 
 const UButton = resolveComponent('UButton')
@@ -118,7 +119,8 @@ const state = reactive({
   showPreview: false,
   autoGenerating: false,
   autoStatus: null as any,
-  autoPolling: null as any
+  autoPolling: null as any,
+  memories: [] as any[]
 })
 
 const albumName = (albumId: number) => {
@@ -570,6 +572,14 @@ const loadAutoGalleryStatus = async () => {
   }
 }
 
+const loadMemories = async () => {
+  if (!cardId.value) return
+  const { data, error } = await getAutoGalleryMemories({ card_id: cardId.value })
+  if (!error && data) {
+    state.memories = data.items || []
+  }
+}
+
 const runAutoGallery = async () => {
   if (!cardId.value) return
   state.autoGenerating = true
@@ -589,6 +599,7 @@ const startAutoGalleryPolling = () => {
     if (state.autoStatus?.done && !state.autoStatus?.pending_image_tasks) {
       stopAutoGalleryPolling()
       await loadData()
+      await loadMemories()
       toast.add({ title: '图册与回忆生成完成', color: 'success' })
     }
   }, 5000)
@@ -605,6 +616,7 @@ onMounted(() => {
   loadData()
   loadPromptModels()
   loadAutoGalleryStatus()
+  loadMemories()
 })
 
 onUnmounted(() => {
@@ -727,6 +739,64 @@ onUnmounted(() => {
         :card-id="cardId"
         @generate-album="openAlbumGenerate"
       />
+
+      <!-- 回忆插图 -->
+      <div v-else-if="activeTab === 'memories'" class="space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="text-sm text-(--ui-text-muted)">
+            共 {{ state.memories.length }} 个回忆阶段
+          </div>
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-refresh-cw"
+            @click="loadMemories"
+          >
+            刷新
+          </UButton>
+        </div>
+
+        <div v-if="state.memories.length === 0" class="text-center py-16 text-(--ui-text-muted)">
+          暂无回忆，点右上角「生成图册与回忆」创建
+        </div>
+
+        <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+          <div
+            v-for="m in state.memories"
+            :key="m.id"
+            class="rounded-lg overflow-hidden border border-(--ui-border) bg-(--ui-bg)"
+          >
+            <div class="relative aspect-square bg-(--ui-bg-elevated)">
+              <img
+                v-if="m.img_url"
+                :src="m.img_url"
+                class="w-full h-full object-cover"
+                loading="lazy"
+              >
+              <div
+                v-else
+                class="w-full h-full flex items-center justify-center text-(--ui-text-dimmed)"
+              >
+                <UIcon name="i-lucide-image-off" class="w-6 h-6" />
+              </div>
+              <UBadge
+                v-if="!m.img_url"
+                size="xs"
+                variant="subtle"
+                color="warning"
+                class="absolute top-2 right-2"
+              >
+                生成中
+              </UBadge>
+            </div>
+            <div class="p-2 space-y-1">
+              <div class="text-sm font-medium truncate">{{ m.title || '-' }}</div>
+              <div class="text-xs text-(--ui-text-muted)">解锁轮数：{{ m.unlock_turns }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- 图片预览 -->
       <div v-else class="space-y-6">

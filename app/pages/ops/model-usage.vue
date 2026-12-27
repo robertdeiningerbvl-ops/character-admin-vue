@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { h } from 'vue'
-import { getModelUsageStats } from '@/api'
+import { getModelUsageStats, getCommonModelConsumeStatisticsList } from '@/api'
 
 definePageMeta({ layout: 'app' })
 defineOptions({ name: 'OpsModelUsage' })
 
 const UBadge = resolveComponent('UBadge')
+const UButton = resolveComponent('UButton')
 
 const range = opsRecentRange(7)
 const state = reactive({
@@ -14,7 +15,10 @@ const state = reactive({
   end: range.end,
   feature: 'chat',
   groupBy: 'model',
-  list: [] as any[]
+  list: [] as any[],
+  regenDialog: false,
+  regenLoading: false,
+  regenList: [] as any[]
 })
 
 const featureOptions = [
@@ -53,6 +57,37 @@ function rowName(r: any): string {
   if (r.feature === 'tts') return r.voice_name || `音色 ${r.voice_id}`
   if (r.feature === 'asr') return 'transcribe-1-pro'
   return r.model_name || (r.model_id ? `模型 ${r.model_id}` : '—')
+}
+
+const openRegen = async (row: any) => {
+  const params: any = {
+    feature: 'chat',
+    is_regen: 1,
+    page: 1,
+    pagesize: 50,
+    start_time: state.start,
+    end_time: state.end
+  }
+  if (state.groupBy === 'model') {
+    params.model_id = row.model_id
+  }
+  if (state.groupBy === 'backend') {
+    params.backend_id = row.backend_id
+  }
+  if (state.groupBy === 'day') {
+    params.start_time = row.day
+    params.end_time = `${row.day} 23:59:59`
+  }
+
+  state.regenDialog = true
+  state.regenLoading = true
+  state.regenList = []
+  try {
+    const { data } = await getCommonModelConsumeStatisticsList(params)
+    state.regenList = data?.list || []
+  } finally {
+    state.regenLoading = false
+  }
 }
 
 function topEntries(obj: Record<string, number> | undefined, labels: Record<string, string>, limit = 3): string {
@@ -125,7 +160,16 @@ const columns = computed(() => [
       ? '—'
       : h('div', { class: 'text-xs leading-5' }, [
           cellRate(row.original.regen_rate, [0.02, 0.04], false),
-          h('div', { class: 'text-(--ui-text-dimmed)' }, `中间 ${opsPct(row.original.regen_mid_rate)}`)
+          h('div', { class: 'text-(--ui-text-dimmed)' }, `中间 ${opsPct(row.original.regen_mid_rate)}`),
+          h(UButton, {
+            size: 'xs',
+            color: 'primary',
+            variant: 'ghost',
+            icon: 'i-lucide-eye',
+            label: '查看',
+            class: 'mt-1',
+            onClick: () => openRegen(row.original)
+          })
         ])
   },
   { id: 'trunc', header: '截断率', cell: ({ row }: any) => row.original.feature === 'chat' ? cellRate(row.original.truncation_rate, [0.01, 0.05], false) : '—' },
@@ -207,6 +251,53 @@ const columns = computed(() => [
         成功率 / 失败率 / 拒答率的分母是实际调用模型的次数（不含余额不足）；重新生成率、截断率的分母是成功次数，「中间」是从中间某条回复重新生成的比例。
         首字耗时只算流式成功的调用。场景插图的模型是写画面描述的聊天模型，出图模型按渠道看。好评率按评分时间统计。
       </p>
+
+      <UModal v-model:open="state.regenDialog" :ui="{ content: 'sm:max-w-3xl' }">
+        <template #header>
+          <div class="flex items-center gap-2">
+            <UIcon name="i-lucide-eye" class="w-5 h-5 text-(--ui-primary)" />
+            <span class="font-semibold">重新生成记录</span>
+          </div>
+        </template>
+
+        <template #body>
+          <div v-if="state.regenLoading" class="flex items-center justify-center py-12">
+            <UIcon name="i-lucide-loader" class="w-6 h-6 animate-spin text-(--ui-text-muted)" />
+          </div>
+
+          <div v-else-if="state.regenList.length === 0" class="text-center py-12 text-(--ui-text-muted)">
+            该分组下暂无重新生成记录
+          </div>
+
+          <div v-else class="max-h-[60vh] overflow-y-auto space-y-3 pr-1">
+            <div
+              v-for="(r, i) in state.regenList"
+              :key="r.id"
+              class="rounded-lg border border-(--ui-border) p-3 space-y-2"
+            >
+              <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-(--ui-text-muted)">
+                <span class="font-medium text-(--ui-text-highlighted)">#{{ i + 1 }}</span>
+                <span>UID {{ r.uid }}</span>
+                <span>卡 {{ r.biz_id }}</span>
+                <span>会话 {{ r.conversation_id }}</span>
+                <span>{{ formatToDateTime(r.created_at) }}</span>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-(--ui-text-highlighted)">用户输入</div>
+                <p class="text-sm whitespace-pre-wrap break-words">{{ r.regen_input || '—' }}</p>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-(--ui-text-muted)">被替换的旧回复</div>
+                <p class="text-sm whitespace-pre-wrap break-words text-(--ui-text-muted)">{{ r.regen_old_content || '—' }}</p>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <template #footer>
+          <UButton label="关闭" color="neutral" @click="state.regenDialog = false" />
+        </template>
+      </UModal>
     </div>
   </DashboardLayout>
 </template>

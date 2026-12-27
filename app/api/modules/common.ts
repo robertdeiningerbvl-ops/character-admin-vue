@@ -181,6 +181,26 @@ export function editLora(data: any) {
   return request.post<any>(apiRoute.loraEdit, data)
 }
 
+/** 画风配置列表 */
+export function getStyleConfigList(params?: any) {
+  return request.get<any>(apiRoute.styleConfigList, params)
+}
+
+/** 新增 / 编辑画风配置 */
+export function saveStyleConfig(data: any) {
+  return request.post<any>(apiRoute.styleConfigSave, data)
+}
+
+/** 删除画风配置（软删） */
+export function removeStyleConfig(data: { id: number }) {
+  return request.post<any>(apiRoute.styleConfigRemove, data)
+}
+
+/** 生成画风演示预览图（异步） */
+export function previewStyleConfig(data: { id: number }) {
+  return request.post<any>(apiRoute.styleConfigPreview, data)
+}
+
 /** 获取某张卡的所有图集 */
 export function getAlbumList(params?: any) {
   return request.get<any>(apiRoute.albumList, params)
