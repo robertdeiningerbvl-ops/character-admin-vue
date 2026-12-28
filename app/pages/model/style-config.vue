@@ -31,6 +31,8 @@ const state = reactive({
   editDialog: false,
   editing: null as any,
   previewingId: null as number | null,
+  previewImage: '',
+  showPreview: false,
   editForm: {
     id: 0,
     lora_id: 0,
@@ -187,6 +189,11 @@ const handlePageChange = (page: number) => {
   loadData()
 }
 
+const openPreview = (url: string) => {
+  state.previewImage = url
+  state.showPreview = true
+}
+
 onMounted(() => {
   loadData()
   loadLoraOptions()
@@ -239,8 +246,9 @@ onMounted(() => {
               <img
                 v-if="item.preview_url"
                 :src="item.preview_url"
-                class="w-14 h-14 rounded-lg object-cover border border-(--ui-border)"
+                class="w-14 h-14 rounded-lg object-cover border border-(--ui-border) cursor-zoom-in"
                 loading="lazy"
+                @click="openPreview(item.preview_url)"
               >
               <div
                 v-else
@@ -367,6 +375,14 @@ onMounted(() => {
       <template #footer>
         <UButton label="取消" color="neutral" variant="outline" @click="state.editDialog = false" />
         <UButton label="保存" :loading="state.saving" @click="saveEdit" />
+      </template>
+    </UModal>
+
+    <UModal v-model:open="state.showPreview" :ui="{ content: 'sm:max-w-3xl' }">
+      <template #body>
+        <div class="flex items-center justify-center p-4">
+          <img :src="state.previewImage" class="max-w-full max-h-[80vh] object-contain rounded-lg">
+        </div>
       </template>
     </UModal>
   </DashboardLayout>
